@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SBC Tools &amp; Approaches — Sightsavers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FFBB22; --purple:#960051; --navy:#403A60;
+  --plum:#612141; --mpurple:#80276C; --red:#AF272F; --orange:#FB6500;
+  --peri:#7474C1; --teal:#006F62; --sage:#789F90;
+  --grey:#666666; --warmgrey:#B7B1A9; --lightgrey:#D2D2D2;
+  --ink:#2b2733; --muted:#6c6675;
+  --bg:#f6f5f3; --card:#ffffff; --line:#e6e3df;
+  --shadow:0 1px 2px rgba(64,58,96,.06),0 4px 16px rgba(64,58,96,.07);
+  --radius:10px;
+  --sans:'Lato','Helvetica Neue',Arial,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--bg);
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--purple);}
+button{font-family:inherit;}
+.brandstrip{height:6px;background:var(--yellow);width:100%;}
+
+/* ---------- Header ---------- */
+header.top{
+  background:var(--navy); color:#fff; padding:22px 26px 20px;
+}
+.top-inner{max-width:1320px;margin:0 auto;display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;}
+.logo-badge{
+  background:var(--yellow); color:var(--navy); font-weight:900;
+  border-radius:8px; padding:10px 12px; line-height:1; letter-spacing:-.5px;
+  font-size:13px; text-transform:uppercase; white-space:nowrap;
+}
+.logo-badge small{display:block;font-weight:700;font-size:9px;letter-spacing:1.5px;opacity:.85;margin-top:3px;}
+.title-block h1{
+  margin:0; font-size:26px; font-weight:900; letter-spacing:-.4px; color:#fff;
+}
+.title-block h1 .accent{color:var(--yellow);}
+.title-block p{margin:5px 0 0;color:#cfcbe0;font-size:14px;max-width:760px;font-weight:400;}
+
+/* ---------- Stats ---------- */
+.stats{max-width:1320px;margin:0 auto;padding:18px 26px 0;display:flex;gap:14px;flex-wrap:wrap;}
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 16px;min-width:120px;flex:1;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--yellow);}
+.stat .num{font-size:26px;font-weight:900;color:var(--navy);line-height:1;}
+.stat .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:5px;font-weight:700;}
+
+/* ---------- Layout ---------- */
+.layout{max-width:1320px;margin:0 auto;padding:18px 26px 60px;display:grid;grid-template-columns:288px 1fr;gap:22px;align-items:start;}
+
+/* ---------- Sidebar / filters ---------- */
+.sidebar{position:sticky;top:14px;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.panel .phead{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 15px;border-bottom:1px solid var(--line);
+}
+.phead h2{margin:0;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--purple);}
+.clearbtn{
+  background:none;border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;
+  text-decoration:underline;padding:0;
+}
+.clearbtn:disabled{opacity:.4;cursor:default;text-decoration:none;}
+.search-wrap{padding:13px 15px;border-bottom:1px solid var(--line);}
+.search-wrap input{
+  width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;font-size:14px;font-family:inherit;
+  background:#fbfaf9;color:var(--ink);
+}
+.search-wrap input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(150,0,81,.12);}
+
+.facets{max-height:none;}
+.facet{border-bottom:1px solid var(--line);}
+.facet:last-child{border-bottom:none;}
+.facet > button.fhead{
+  width:100%;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 15px;font-size:13px;font-weight:800;color:var(--navy);text-align:left;
+}
+.facet > button.fhead:hover{background:#faf9f8;}
+.facet > button.fhead .chev{transition:transform .18s ease;color:var(--muted);font-size:12px;}
+.facet.collapsed .fbody{display:none;}
+.facet.collapsed .chev{transform:rotate(-90deg);}
+.facet .count-pill{
+  font-size:10px;font-weight:800;background:var(--purple);color:#fff;border-radius:20px;
+  padding:1px 7px;margin-left:auto;margin-right:8px;
+}
+.fbody{padding:2px 8px 12px;max-height:230px;overflow:auto;}
+.opt{display:flex;align-items:center;gap:9px;padding:5px 7px;border-radius:6px;cursor:pointer;font-size:13px;}
+.opt:hover{background:#faf9f8;}
+.opt input{accent-color:var(--purple);width:15px;height:15px;flex:none;cursor:pointer;}
+.opt .oname{flex:1;color:var(--ink);}
+.opt .ocount{color:var(--muted);font-size:11px;font-weight:700;}
+.opt.disabled{opacity:.4;}
+
+.swatch{width:11px;height:11px;border-radius:3px;flex:none;}
+
+/* ---------- Main ---------- */
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+.resultcount{font-size:14px;font-weight:400;color:var(--muted);}
+.resultcount b{color:var(--navy);font-weight:900;font-size:17px;}
+.spacer{flex:1;}
+.toggle-group{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;}
+.toggle-group button{
+  border:none;background:#fff;padding:8px 13px;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer;
+}
+.toggle-group button.active{background:var(--navy);color:#fff;}
+.sortsel{border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;font-weight:700;color:var(--navy);background:#fff;font-family:inherit;cursor:pointer;}
+.sortsel:focus{outline:none;border-color:var(--purple);}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);
+  border-radius:20px;padding:4px 6px 4px 11px;font-size:12px;font-weight:700;color:var(--navy);
+}
+.chip .ck{color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;}
+.chip button{border:none;background:var(--lightgrey);color:var(--navy);border-radius:50%;width:17px;height:17px;line-height:1;
+  cursor:pointer;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0;}
+.chip button:hover{background:var(--purple);color:#fff;}
+
+/* ---------- Cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+.tcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  overflow:hidden;display:flex;flex-direction:column;border-top:4px solid var(--grey);
+  transition:transform .14s ease, box-shadow .14s ease;
+}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(64,58,96,.13);}
+.tcard .cbody{padding:15px 16px 14px;display:flex;flex-direction:column;gap:9px;flex:1;}
+.eyebrow{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;}
+.eyebrow .dot{width:9px;height:9px;border-radius:3px;flex:none;}
+.eyebrow .catname{color:var(--grey);}
+.tcard h3{margin:0;font-size:16.5px;font-weight:900;color:var(--navy);line-height:1.25;letter-spacing:-.2px;}
+.tcard h3.placeholder{color:var(--muted);font-weight:700;font-style:italic;font-size:15px;}
+.purpose{font-size:13px;color:#4c4757;line-height:1.45;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;background:#fff;}
+.tag.theme{color:var(--purple);border-color:rgba(150,0,81,.3);background:rgba(150,0,81,.05);}
+.tag.user{color:var(--teal);border-color:rgba(0,111,98,.3);background:rgba(0,111,98,.05);}
+.meta{display:flex;flex-direction:column;gap:5px;margin-top:2px;font-size:12.5px;}
+.meta .row{display:flex;gap:7px;align-items:baseline;}
+.meta .k{color:var(--muted);font-weight:700;min-width:74px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;}
+.meta .v{color:var(--ink);flex:1;}
+.flagchip{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:5px;background:#f0eef2;color:var(--navy);}
+.cfoot{padding:11px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;background:#fbfaf9;}
+.budget{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.budget .bdot{width:8px;height:8px;border-radius:50%;background:var(--warmgrey);flex:none;}
+.budget.has .bdot{background:var(--teal);}
+.openbtn{margin-left:auto;background:var(--purple);color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12.5px;
+  font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.openbtn:hover{background:#7a0042;}
+.openbtn.muted{background:#eceaef;color:var(--muted);cursor:default;pointer-events:none;}
+.variantcount{font-size:11px;font-weight:800;color:var(--orange);background:rgba(251,101,0,.1);border-radius:20px;padding:2px 9px;}
+
+/* empty */
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);}
+.empty svg{margin-bottom:14px;}
+.empty h3{color:var(--navy);font-size:18px;font-weight:900;margin:0 0 6px;}
+.empty p{margin:0 0 16px;font-size:14px;}
+.empty button{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-weight:800;cursor:pointer;font-size:13px;}
+
+/* mobile filter trigger */
+.mobile-filterbar{display:none;}
+.backdrop{display:none;}
+
+footer.foot{max-width:1320px;margin:0 auto;padding:0 26px 40px;color:var(--muted);font-size:12px;line-height:1.5;}
+footer.foot .sep{height:1px;background:var(--line);margin-bottom:16px;}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:320px;max-width:88vw;z-index:50;transform:translateX(-105%);
+    transition:transform .25s ease;padding:14px;overflow:auto;background:var(--bg);}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 30px rgba(0,0,0,.2);}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(43,39,51,.45);z-index:40;}
+  .mobile-filterbar{display:flex;position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;gap:10px;align-items:center;}
+  .mobile-filterbar .fbtn{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 15px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;}
+  .mobile-filterbar .fbtn .badge{background:var(--yellow);color:var(--navy);border-radius:20px;font-size:11px;padding:1px 7px;}
+  .closesb{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .closesb button{background:none;border:none;font-size:22px;cursor:pointer;color:var(--navy);line-height:1;}
+}
+@media (max-width:560px){
+  .stats{gap:9px;}
+  .stat{min-width:46%;}
+  .title-block h1{font-size:22px;}
+  .grid{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;}
+}
+:focus-visible{outline:2.5px solid var(--purple);outline-offset:2px;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="brandstrip"></div>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo-badge">Sightsavers<small>SBC TEAM</small></div>
+    <div class="title-block">
+      <h1>SBC Tools &amp; Approaches <span class="accent">Library</span></h1>
+      <p>A searchable catalogue of social and behaviour change resources developed across Sightsavers NTD programmes. Filter to see what exists today, where it has been used, and what could be adapted for your next programme.</p>
+    </div>
+  </div>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<div class="mobile-filterbar" style="max-width:1320px;margin:0 auto;padding-left:26px;padding-right:26px;">
+  <button class="fbtn" id="openFilters">Filters <span class="badge" id="mobBadge">0</span></button>
+  <span class="resultcount" style="margin-left:auto;"><b id="mobCount">0</b> resources</span>
+</div>
+
+<div class="layout">
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="closesb"><strong style="color:var(--navy);font-size:14px;text-transform:uppercase;letter-spacing:1px;">Filters</strong><button id="closeFilters" aria-label="Close filters">&times;</button></div>
+    <div class="panel">
+      <div class="phead">
+        <h2>Refine</h2>
+        <button class="clearbtn" id="clearAll" disabled>Clear all</button>
+      </div>
+      <div class="search-wrap">
+        <input type="search" id="search" placeholder="Search tool name or purpose…" aria-label="Search tools">
+      </div>
+      <div class="facets" id="facets"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <span class="resultcount"><b id="count">0</b> of <span id="total">0</span> resources</span>
+      <span class="spacer"></span>
+      <div class="toggle-group" role="group" aria-label="View mode">
+        <button id="viewGroup" class="active">Grouped by tool</button>
+        <button id="viewAll">All variants</button>
+      </div>
+      <select class="sortsel" id="sort" aria-label="Sort">
+        <option value="name">Sort: Tool name (A–Z)</option>
+        <option value="cat">Sort: Category</option>
+        <option value="reach">Sort: Most reach</option>
+      </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="sep"></div>
+  Source: SBC Tools Master List, Sightsavers Social &amp; Behaviour Change team. Tool links open in Sightsavers SharePoint and require sign-in. “Grouped by tool” combines the same resource across its country and language variants; switch to “All variants” to see every individual entry. Branding follows the Sightsavers brand toolkit (Lato typeface; primary &amp; secondary palette).
+</footer>
+
+<script>
+const DATA = [{"id": 1, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQABXgyQAHAsTbte6kFXFNCMAS87xM1r2y9ImnjnPoAV1zQ", "notes": "Identified in SBC meeting PDU file"}, {"id": 2, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["Chadian Arabic"], "languageDisplay": "Chadian Arabic", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQBXGKu9Gmh4R6ZESYlz1ODVAVD8SqnYySDdEkwSXlPWzp8", "notes": ""}, {"id": 3, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQAvXBrbtCZ2QZKllwNn4JoIAdhWQCFarK84Rag_QTH8Wrs", "notes": ""}, {"id": 4, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQCoX5ZV0_VrTbdwfma-9VlsAS03Y3YdXV95nPaWQZcDWMs", "notes": ""}, {"id": 5, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQDH5Bv6UTL1TrU8cDiBhSiAAfgDoLXULBPLHW2cYXDD8lI", "notes": ""}, {"id": 6, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQB4NI8f0rW_RISR1AJNYc7ZAeXENYLsnHhbKtWIju0s7M8", "notes": ""}, {"id": 7, "thematic": "NTDs", "category": "Community tool", "name": "CDD passport", "hasTool": true, "users": ["CDD"], "purpose": "To standardize CDD engagement and identification, strengthen motivation, and support performance tracking and self-monitoring during programme implementation.", "themes": ["SCH", "STH"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "SR-0092350 Guinea Bissau MDA Passport V04.pdf", "notes": ""}, {"id": 8, "thematic": "NTDs", "category": "Community tool", "name": "Community flipchart", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To facilitate community engagement and improve understanding of key SBC and health messages through interactive discussions.", "themes": ["Oncho"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQC420rvOAmMRIWeW7nB09caASDFyhDnpfYa4R7-OA5Gqnc", "notes": "Listed in SBC tool architecture"}, {"id": 9, "thematic": "NTDs", "category": "Community tool", "name": "Community flipchart", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To facilitate community engagement and improve understanding of key SBC and health messages through interactive discussions.", "themes": ["Oncho", "LF", "SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQDzWkDqZHOUS6naBRxV_xNSARs4WbskyLJqTfOwD6iMbuU", "notes": ""}, {"id": 10, "thematic": "NTDs", "category": "Community tool", "name": "NTD animated video", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To raise awareness and promote positive behaviors related to NTD prevention and treatment through engaging visual storytelling.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "MDA_Animation_Schisto_STH_DRC_V2.mp4", "notes": ""}, {"id": 11, "thematic": "NTDs", "category": "Community tool", "name": "Video animation guide", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To support the effective use of animated SBC content for community sensitization and health promotion.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "A5_Animation guide.pdf", "notes": ""}, {"id": 12, "thematic": "NTDs", "category": "Community Intervention", "name": "", "hasTool": false, "users": [], "purpose": "Mobilize local influencers for SBC activities", "themes": ["LF"], "languages": [], "languageDisplay": "", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "", "notes": ""}, {"id": 13, "thematic": "NTDs", "category": "Community Intervention", "name": "", "hasTool": false, "users": [], "purpose": "", "themes": ["LF"], "languages": [], "languageDisplay": "", "country": "Ghana", "programme": "ELFA", "budget": "Not specified", "link": "", "notes": ""}, {"id": 14, "thematic": "NTDs", "category": "Community Intervention", "name": "Community Dialogue Session Guide", "hasTool": true, "users": ["SBC Champions", "Community Influencers"], "purpose": "To promote knowledge improvement, increase uptake of services and stigma reduction through people centred engagements", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English (local languages used for some level of facilitation)", "country": "Nigeria", "programme": "ELFA", "budget": "Not specified", "link": "SBC Champions Community Dialogue Sessions Guide.docx", "notes": ""}, {"id": 15, "thematic": "NTDs", "category": "Community Intervention", "name": "", "hasTool": false, "users": [], "purpose": "Facilitate community discussion and behavior change", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "NTD", "budget": "Not specified", "link": "", "notes": ""}, {"id": 16, "thematic": "NTDs", "category": "Community tool", "name": "Misconception cards", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To address myths, misinformation, and harmful beliefs through guided discussion and clarification", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Chad", "programme": "Givewell", "budget": "Givewell", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQC8VY4zDuZWSJdRQqFAmBwOAXxkzd6pLQ1LvTK-zCfpDgI https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQBp8UlmD5AlT68j4We-LaWXAVuKkJc2ahoNQi-y3tc3ZXE https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQANYdBGsZcVQoWzmFJ3s-1JAejTfWX80KQIJEt6aPOFLtg https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQANYdBGsZcVQoWzmFJ3s-1JAejTfWX80KQIJEt6aPOFLtg", "notes": ""}, {"id": 17, "thematic": "NTDs", "category": "Community tool", "name": "Misconception cards", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To address myths, misinformation, and harmful beliefs through guided discussion and clarification", "themes": ["SCH", "STH"], "languages": ["Chadian Arabic"], "languageDisplay": "Chadian Arabic", "country": "Chad", "programme": "Givewell", "budget": "Givewell", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQADNtvF8SpnTZbbxkujU8ylAS_eMRpXDPR6EigNP_cVoAg https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQDJ25ifNroTSqF55mgvK-ShAceh376Ik6-KiLYQRmg52JI https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQCW9lWkywxSSqLVdTZuXM_CAffwP6gbczkAtGdiRz16e7k https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQBUlfxjoU6-Q6beOyWX7HLwAdfZeGH1FLL7CJ3DVNpJOe4", "notes": ""}, {"id": 18, "thematic": "NTDs", "category": "Community tool", "name": "Situation cards", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To stimulate scenario-based dialogue and encourage reflection on behaviors, norms, and solutions.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQATb8SSrpiET5DSYdTSX1N_ARwe3aNGBwyuzPOeS0pQQMw", "notes": ""}, {"id": 19, "thematic": "NTDs", "category": "Community tool", "name": "Situation cards", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To stimulate scenario-based dialogue and encourage reflection on behaviors, norms, and solutions.", "themes": ["SCH", "STH"], "languages": ["Chadian Arabic"], "languageDisplay": "Chadian Arabic", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQBdRN8srbJpSJI-4emK1P3CASmpnc77uhykkGicKiMLvOU", "notes": ""}, {"id": 20, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Christian and Muslim leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQC7Ovn8jCpDS664VWuaV4-vAcB5qa_6SIZp26eeIMJ-d5Y", "notes": ""}, {"id": 21, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Christian leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQADNlkSY7aYTKOEIdr6uPJeAQ5BrFDuIuvEi5SYr_zgCs4", "notes": ""}, {"id": 22, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Muslim leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/s/NTDHub/IQD6ctAnLD5ZRaVhnioG5_C5AcoBpZ5AY42PVfrHo5mGVRQ", "notes": ""}, {"id": 23, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Muslim leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Muslim religious leaders cards.pdf", "notes": ""}, {"id": 24, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Christian leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Christian religious leaders cards.pdf", "notes": ""}, {"id": 25, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Muslim leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Discussion cards for religious leaders_Muslim_A3.pdf", "notes": ""}, {"id": 26, "thematic": "NTDs", "category": "Influencer tool", "name": "Religious leader discussion cards", "hasTool": true, "users": ["Christian leaders"], "purpose": "To equip religious leaders with key messages and discussion prompts to support MDA acceptance and community mobilization.", "themes": ["Oncho", "SCH", "STH", "LF"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Discussion cards for religious leaders_Christian_A3.pdf", "notes": ""}, {"id": 27, "thematic": "NTDs", "category": "Institutional tool", "name": "Lila and Sam story' flipchart", "hasTool": true, "users": ["Teachers"], "purpose": "To engage school-aged children in SBC learning through storytelling and participatory discussion", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "SR-0086209-SR-0086323 School Flipchart_DRC_V02.pdf", "notes": ""}, {"id": 28, "thematic": "NTDs", "category": "Institutional tool", "name": "Boardgame \"worms and scales\"", "hasTool": true, "users": ["Students"], "purpose": "To promote learning and engagement on NTD prevention and healthy behaviors through interactive play", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "SR-0086323 BoardGame_V03.pdf", "notes": ""}, {"id": 29, "thematic": "NTDs", "category": "Institutional tool", "name": "Lila and Sam story' flipchart", "hasTool": true, "users": ["Teachers"], "purpose": "To engage school-aged children in SBC learning through storytelling and participatory discussion", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/r/sites/NTDHub/Shared%20Documents/Unit%20-%20SBC/Burkina%20Faso/SBC%20material%20designing/Material_V02/School%20Flipchart_V03.pdf?csf=1&web=1&e=rnyKdb", "notes": ""}, {"id": 30, "thematic": "NTDs", "category": "Institutional tool", "name": "Boardgame \"worms and scales\"", "hasTool": true, "users": ["Students"], "purpose": "To promote learning and engagement on NTD prevention and healthy behaviors through interactive play", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:b:/r/sites/NTDHub/Shared%20Documents/Unit%20-%20SBC/Burkina%20Faso/SBC%20material%20designing/Material_V02/BoardGame_V04.pdf?csf=1&web=1&e=9fHgVT", "notes": ""}, {"id": 31, "thematic": "NTDs", "category": "Institutional tool", "name": "Lila and Sam story' flipchart", "hasTool": true, "users": ["Teachers"], "purpose": "To engage school-aged children in SBC learning through storytelling and participatory discussion", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_School cards.pdf", "notes": ""}, {"id": 32, "thematic": "NTDs", "category": "Institutional tool", "name": "Boardgame \"worms and scales\"", "hasTool": true, "users": ["Students"], "purpose": "To promote learning and engagement on NTD prevention and healthy behaviors through interactive play", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Board game.pdf", "notes": ""}, {"id": 33, "thematic": "NTDs", "category": "Institutional tool", "name": "Lila and Sam story' flipchart", "hasTool": true, "users": ["Teachers"], "purpose": "To engage school-aged children in SBC learning through storytelling and participatory discussion", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "School flipchart_A3.pdf", "notes": ""}, {"id": 34, "thematic": "NTDs", "category": "Institutional tool", "name": "Boardgame \"worms and scales\"", "hasTool": true, "users": ["Students"], "purpose": "To promote learning and engagement on NTD prevention and healthy behaviors through interactive play", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Board game_A2.pdf", "notes": ""}, {"id": 35, "thematic": "NTDs", "category": "Institutional tool", "name": "Lila and Sam story' flipchart", "hasTool": true, "users": ["Teachers"], "purpose": "To engage school-aged children in SBC learning through storytelling and participatory discussion", "themes": ["SCH", "STH", "WASH", "MDA"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "School Flipchart_Guinea Bissau SBC_03.pdf", "notes": ""}, {"id": 36, "thematic": "NTDs", "category": "Mass media", "name": "", "hasTool": false, "users": [], "purpose": "Reinforce key messages visually", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "NTD", "budget": "Not specified", "link": "", "notes": ""}, {"id": 37, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "Schisto and STH Job Aid Booklet A6 Dec25_02.pdf", "notes": ""}, {"id": 38, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Schisto STH job aid.pdf", "notes": ""}, {"id": 39, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["LF"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_LF job aid.pdf", "notes": ""}, {"id": 40, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Oncho job aid.pdf", "notes": ""}, {"id": 41, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["SCH"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Schisto Job Aid Booklet A6_04.pdf", "notes": ""}, {"id": 42, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["LF"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "LF Job Aid Booklet A6_09.pdf", "notes": ""}, {"id": 43, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Onchocerciasis Job Aid Booklet A6_09.pdf", "notes": ""}, {"id": 44, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Schisto and STH job aid_A6.pdf", "notes": ""}, {"id": 45, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "LF job aid_A6.pdf", "notes": ""}, {"id": 46, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["Oncho"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Onchocerciasis job aid_A6.pdf", "notes": ""}, {"id": 47, "thematic": "NTDs", "category": "Support tools", "name": "Job aid", "hasTool": true, "users": ["CDD"], "purpose": "To support frontline workers with practical guidance for effective service delivery and community engagement.", "themes": ["Oncho"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "SR-0092350_MDA Job Aid Booklet Oncho A6 Guinea Bissau_V02.pdf", "notes": ""}, {"id": 48, "thematic": "NTDs", "category": "Support tools", "name": "Poster for traditional healers", "hasTool": true, "users": ["Traditional healers"], "purpose": "To strengthen traditional healers’ recognition and referral of suspected NTD cases.", "themes": ["Oncho", "LF", "SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Poster for traditional healers_A3.pdf", "notes": ""}, {"id": 49, "thematic": "NTDs", "category": "Support tools", "name": "Symptoms poster signs", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To increase awareness of NTD symptoms and encourage early care-seeking behaviors", "themes": ["LF", "Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Symptoms posters.pdf", "notes": ""}, {"id": 50, "thematic": "NTDs", "category": "Support tools", "name": "Symptoms poster signs", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To increase awareness of NTD symptoms and encourage early care-seeking behaviors", "themes": ["Oncho"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "Poster for Traditional Healers_04.pdf", "notes": ""}, {"id": 51, "thematic": "NTDs", "category": "Support tools", "name": "Oncho prevention poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To promote preventive behaviors and increase awareness about onchocerciasis prevention and treatmen", "themes": ["Oncho"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "Oncho Prevention_Poster_V3.pdf", "notes": ""}, {"id": 52, "thematic": "NTDs", "category": "Support tools", "name": "Local chief poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To strengthen community trust and acceptance of MDA through endorsement from local leader", "themes": [], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Poster 2_A3.pdf", "notes": ""}, {"id": 53, "thematic": "NTDs", "category": "Support tools", "name": "Local chief poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To strengthen community trust and acceptance of MDA through endorsement from local leader", "themes": ["Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Burkina Faso_poster2_A3_v04.pdf", "notes": ""}, {"id": 54, "thematic": "NTDs", "category": "Support tools", "name": "Local chief poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To strengthen community trust and acceptance of MDA through endorsement from local leader", "themes": ["Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "DRC_poster2_A3_v04.pdf", "notes": ""}, {"id": 55, "thematic": "NTDs", "category": "Support tools", "name": "Local chief poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To strengthen community trust and acceptance of MDA through endorsement from local leader", "themes": ["Oncho"], "languages": ["French"], "languageDisplay": "French", "country": "Cameroon", "programme": "Givewell", "budget": "Not specified", "link": "Cameroon_Local chief posters.pdf", "notes": ""}, {"id": 56, "thematic": "NTDs", "category": "Support tools", "name": "Local chief poster", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To strengthen community trust and acceptance of MDA through endorsement from local leader", "themes": ["Oncho"], "languages": ["Portuguese"], "languageDisplay": "Portuguese", "country": "Guinea Bissau", "programme": "RLMF", "budget": "Not specified", "link": "Guinea Bissau SBC_Poster2_A3_03.pdf", "notes": ""}, {"id": 57, "thematic": "NTDs", "category": "Support tools", "name": "Water sources", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To promote safer water practices and increase awareness of disease transmission risks linked to water sources", "themes": ["SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Poster 1_A3.pdf", "notes": ""}, {"id": 58, "thematic": "NTDs", "category": "Support tools", "name": "Swim signs", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To discourage risky water exposure behaviors and promote safer practices in endemic areas", "themes": ["SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Swim Signs_A3.pdf", "notes": ""}, {"id": 59, "thematic": "NTDs", "category": "Support tools", "name": "Water sources", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To promote safer water practices and increase awareness of disease transmission risks linked to water sources", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Poster1_A3_v06.pdf", "notes": ""}, {"id": 60, "thematic": "NTDs", "category": "Support tools", "name": "Swim signs", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To discourage risky water exposure behaviors and promote safer practices in endemic areas", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Swim signs_v07.pdf", "notes": ""}, {"id": 61, "thematic": "NTDs", "category": "Support tools", "name": "Water sources", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To promote safer water practices and increase awareness of disease transmission risks linked to water sources", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "DRC_poster1_A3_v04.pdf", "notes": ""}, {"id": 62, "thematic": "NTDs", "category": "Support tools", "name": "Swim signs", "hasTool": true, "users": ["CDD", "Community Health Worker"], "purpose": "To discourage risky water exposure behaviors and promote safer practices in endemic areas", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "DRC_swim signs_v05.pdf", "notes": ""}, {"id": 63, "thematic": "NTDs", "category": "Support tools", "name": "Pastoral cards", "hasTool": true, "users": ["CDD"], "purpose": "To support tracking, monitoring, and engagement of nomadic and pastoralist communities during programme implementation", "themes": [], "languages": ["French"], "languageDisplay": "French", "country": "Burkina Faso", "programme": "ARISE II", "budget": "Not specified", "link": "Burkina Faso_Pastoral cards_v05.pdf", "notes": ""}, {"id": 64, "thematic": "NTDs", "category": "Support tools", "name": "Pastoral cards", "hasTool": true, "users": ["CDD"], "purpose": "To support tracking, monitoring, and engagement of nomadic and pastoralist communities during programme implementation", "themes": ["SCH", "STH"], "languages": ["French"], "languageDisplay": "French", "country": "DRC", "programme": "Givewell", "budget": "Not specified", "link": "DRC_Pastoral cards_v05.pdf", "notes": ""}, {"id": 65, "thematic": "NTDs", "category": "Health system tool", "name": "Health referral ticket", "hasTool": true, "users": ["Traditional healers", "CDD", "Community Health Worker"], "purpose": "To facilitate timely referral and follow-up of suspected or identified cases within the health system", "themes": [], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Health Referral ticket 1_A6.pdf", "notes": ""}, {"id": 66, "thematic": "NTDs", "category": "Health system tool", "name": "Health referral ticket", "hasTool": true, "users": ["Traditional healers", "CDD", "Community Health Worker"], "purpose": "To facilitate timely referral and follow-up of suspected or identified cases within the health system", "themes": ["SCH", "STH"], "languages": ["English"], "languageDisplay": "English", "country": "Liberia", "programme": "RLMF", "budget": "Not specified", "link": "Health Referral ticket 2_A6.pdf", "notes": ""}, {"id": 67, "thematic": "Cross-cutting", "category": "Mass media", "name": "", "hasTool": false, "users": [], "purpose": "Increase awareness and influence behaviors", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "NTD", "budget": "Not specified", "link": "", "notes": ""}, {"id": 68, "thematic": "Cross-cutting", "category": "Mass media", "name": "", "hasTool": false, "users": [], "purpose": "Deliver engaging SBC messaging", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "NTD", "budget": "Not specified", "link": "", "notes": ""}, {"id": 69, "thematic": "Cross-cutting", "category": "Planning tool", "name": "", "hasTool": false, "users": [], "purpose": "Support SBC budgeting and cost planning", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "Cross-programme", "budget": "Template available", "link": "", "notes": "Linked to ELFA/WASH budget templates"}, {"id": 70, "thematic": "Cross-cutting", "category": "Analysis tool", "name": "", "hasTool": false, "users": [], "purpose": "Guide behavioural analysis", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "Cross-programme", "budget": "Not specified", "link": "", "notes": "From SBC toolkit"}, {"id": 71, "thematic": "Cross-cutting", "category": "Design tool", "name": "", "hasTool": false, "users": [], "purpose": "Support participatory SBC design", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "Cross-programme", "budget": "Not specified", "link": "", "notes": ""}, {"id": 72, "thematic": "Cross-cutting", "category": "Design tool", "name": "", "hasTool": false, "users": [], "purpose": "Test SBC interventions before scale", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "Cross-programme", "budget": "Not specified", "link": "", "notes": ""}, {"id": 73, "thematic": "Cross-cutting", "category": "MEL tool", "name": "", "hasTool": false, "users": [], "purpose": "Support monitoring and evaluation", "themes": [], "languages": [], "languageDisplay": "", "country": "Not specified", "programme": "Cross-programme", "budget": "Not specified", "link": "", "notes": ""}, {"id": 74, "thematic": "NTDs", "category": "Training materials", "name": "Interpersonal Communication Training", "hasTool": true, "users": ["Health Workers"], "purpose": "To strengthen frontline workers’ skills in interpersonal communication, stigma reduction, and community support", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Nigeria", "programme": "ELFA", "budget": "Not specified", "link": "IPC Training for Health Workers_Benue.pptx", "notes": ""}, {"id": 75, "thematic": "NTDs", "category": "Training materials", "name": "NTDs Trainers training manual", "hasTool": true, "users": ["NTDs trainer of trainers"], "purpose": "To support the NTDs trainers with pratitical training ressources during MDA", "themes": ["NTDs"], "languages": ["French"], "languageDisplay": "French", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:w:/s/NTDHub/IQCANzeid14mQ5tbAIYhet89AX_VM7GPSZ-OeMkAVy8is0Y", "notes": ""}, {"id": 76, "thematic": "NTDs", "category": "Training materials", "name": "NTDs Trainers training booklet", "hasTool": true, "users": ["NTDs CDD' trainers"], "purpose": "To support the CDD' trainers with pratitical and simple training booklet during MDA", "themes": ["NTDs"], "languages": ["French"], "languageDisplay": "French", "country": "Chad", "programme": "Givewell", "budget": "Not specified", "link": "https://sightsavershh.sharepoint.com/:w:/s/NTDHub/IQAyTQVY5GabQJjmoqwMz4kuATH1cE4ywR4VdKr6LpmkNUQ", "notes": ""}, {"id": 77, "thematic": "NTDs", "category": "Support tools", "name": "Caring for Family Members with Elephantiasis and Hydrocell (Lymphatic Filariasis)", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To improve caregiver knowledge and practices for supporting people affected by lymphatic filariasis-related morbidity", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "edited books LF reduced version.pdf", "notes": ""}, {"id": 78, "thematic": "NTDs", "category": "Support tools", "name": "Supporting People with LF in Our Community", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To promote community inclusion, support, and stigma reduction for people affected by lymphatic filariasis", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "edited books LF reduced version.pdf", "notes": ""}, {"id": 79, "thematic": "NTDs", "category": "Support tools", "name": "Caring for Patients After Hydrocele Surgery", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To provide guidance on post-surgical care and recovery support for hydrocele patients", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "edited books LF reduced version.pdf", "notes": ""}, {"id": 80, "thematic": "NTDs", "category": "Reporting tool", "name": "Peer reporting tool LF", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To strengthen peer-based monitoring, reporting, and follow-up of lymphatic filariasis cases and support activitie", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "Reporting Tools Edited .pdf", "notes": ""}, {"id": 81, "thematic": "NTDs", "category": "Radio programme", "name": "Radio program package", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To create awareness on LF", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Uganda", "programme": "ELFA", "budget": "Not specified", "link": "", "notes": ""}, {"id": 82, "thematic": "NTDs", "category": "Radio programme", "name": "Radio Programme Package", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "Increase awareness on LF, dispel myths and misconceptions and provide information on access to care", "themes": ["LF"], "languages": ["English", "Hausa", "Tiv", "Idoma", "Igede"], "languageDisplay": "English, Hausa, Tiv, Idoma, Igede", "country": "Nigeria", "programme": "ELFA", "budget": "Not specified", "link": "ELFA SBC RADIO PROGRAMME GUIDE.docx", "notes": ""}, {"id": 83, "thematic": "NTDs", "category": "Radio programme", "name": "Radio Programme Package", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To stimulate actions on improved hygiene and sanitaiton for households, communities, improve hand and face washing practices and latrine uptake", "themes": ["Trachoma"], "languages": ["English", "Hausa"], "languageDisplay": "English, Hausa", "country": "Nigeria", "programme": "Accelerate", "budget": "Not specified", "link": "071122_Accelerate Project_Upgrade your Life_Radio Design Doc_V2 (002).doc", "notes": ""}, {"id": 84, "thematic": "NTDs", "category": "Support tools", "name": "LF Job aid", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To support key messages delivery and social mobilisation by health workers and community influencers", "themes": ["LF"], "languages": ["English"], "languageDisplay": "English", "country": "Nigeria", "programme": "ELFA", "budget": "Not specified", "link": "LF Job Aid Booklet A6_05 ENG_Nigeria.pdf", "notes": ""}, {"id": 85, "thematic": "NTDs", "category": "Support tools", "name": "LF Job aid", "hasTool": true, "users": ["NTDs trainers of CDD"], "purpose": "To support key messages delivery and social mobilisation by health workers and community influencers", "themes": ["LF"], "languages": ["Hausa"], "languageDisplay": "Hausa", "country": "Nigeria", "programme": "ELFA", "budget": "Not specified", "link": "LF Job Aid Booklet-Nigeria_Hausa", "notes": ""}];
+
+const CAT_COLOR = {
+  "Community tool":"#960051",
+  "Support tools":"#006F62",
+  "Institutional tool":"#403A60",
+  "Influencer tool":"#80276C",
+  "Community Intervention":"#FB6500",
+  "Training materials":"#7474C1",
+  "Radio programme":"#AF272F",
+  "Health system tool":"#612141",
+  "Mass media":"#789F90",
+  "Reporting tool":"#A06B00",
+  "Planning tool":"#666666",
+  "Analysis tool":"#8C8C8C",
+  "Design tool":"#B7B1A9",
+  "MEL tool":"#9A8F86"
+};
+const catColor = c => CAT_COLOR[c] || "#666666";
+
+// ---- Filter definitions ----
+const FACETS = [
+  {key:"category", label:"Category", get:r=>[r.category], swatch:true},
+  {key:"country",  label:"Country", get:r=>[r.country]},
+  {key:"programme",label:"Programme / project", get:r=>[r.programme]},
+  {key:"themes",   label:"Disease / theme", get:r=>r.themes},
+  {key:"users",    label:"Intended user", get:r=>r.users},
+  {key:"languages",label:"Language", get:r=>r.languages},
+  {key:"budget",   label:"Budget info", get:r=>[r.budget]},
+];
+
+const state = {
+  search:"",
+  filters:Object.fromEntries(FACETS.map(f=>[f.key,new Set()])),
+  view:"group",
+  sort:"name"
+};
+
+// ---- helpers ----
+function recMatches(r, opts){
+  if(state.search){
+    const q=state.search.toLowerCase();
+    const hay=(r.name+" "+r.purpose+" "+r.category+" "+r.themes.join(" ")+" "+r.users.join(" ")).toLowerCase();
+    if(!hay.includes(q)) return false;
+  }
+  for(const f of FACETS){
+    const sel=state.filters[f.key];
+    if(sel.size===0) continue;
+    const vals=f.get(r);
+    if(!vals.some(v=>sel.has(v))) return false;
+  }
+  return true;
+}
+
+function filtered(){ return DATA.filter(r=>recMatches(r)); }
+
+// count for a facet option if it were toggled — uses other active filters
+function facetCounts(facet){
+  const counts={};
+  const tmpSearch=state.search;
+  for(const r of DATA){
+    // apply all filters EXCEPT this facet, plus search
+    let ok=true;
+    if(tmpSearch){
+      const q=tmpSearch.toLowerCase();
+      const hay=(r.name+" "+r.purpose+" "+r.category+" "+r.themes.join(" ")+" "+r.users.join(" ")).toLowerCase();
+      if(!hay.includes(q)) ok=false;
+    }
+    if(ok) for(const f of FACETS){
+      if(f.key===facet.key) continue;
+      const sel=state.filters[f.key];
+      if(sel.size===0) continue;
+      const vals=f.get(r);
+      if(!vals.some(v=>sel.has(v))){ ok=false; break; }
+    }
+    if(!ok) continue;
+    for(const v of facet.get(r)) counts[v]=(counts[v]||0)+1;
+  }
+  return counts;
+}
+
+function allOptions(facet){
+  const s=new Set();
+  for(const r of DATA) for(const v of facet.get(r)) s.add(v);
+  return [...s].sort((a,b)=>{
+    // push 'Not specified' to end
+    if(a==="Not specified") return 1;
+    if(b==="Not specified") return -1;
+    return a.localeCompare(b);
+  });
+}
+
+// ---- grouping for "by tool" view ----
+function groupRecords(recs){
+  const map=new Map();
+  for(const r of recs){
+    const key=r.hasTool ? (r.name.toLowerCase()+"|"+r.category) : ("__cat__"+r.category+"|"+r.purpose);
+    if(!map.has(key)){
+      map.set(key,{
+        name:r.name, hasTool:r.hasTool, category:r.category, purpose:r.purpose,
+        countries:new Set(), languages:new Set(), programmes:new Set(),
+        themes:new Set(), users:new Set(), budgets:new Set(),
+        links:[], count:0
+      });
+    }
+    const g=map.get(key);
+    g.count++;
+    [r.country].forEach(c=>g.countries.add(c));
+    r.languages.forEach(l=>g.languages.add(l));
+    g.programmes.add(r.programme);
+    r.themes.forEach(t=>g.themes.add(t));
+    r.users.forEach(u=>g.users.add(u));
+    g.budgets.add(r.budget);
+    if(r.link) g.links.push({label:r.country+(r.languages.length?" · "+r.languages.join("/"):""),url:r.link});
+    if(!g.purpose && r.purpose) g.purpose=r.purpose;
+  }
+  return [...map.values()];
+}
+
+// ---- rendering ----
+function render(){
+  const recs=filtered();
+  document.getElementById("count").textContent=recs.length;
+  document.getElementById("mobCount").textContent=recs.length;
+  document.getElementById("total").textContent=DATA.length;
+
+  // active filter count
+  let activeN=0; for(const k in state.filters) activeN+=state.filters[k].size;
+  if(state.search) activeN++;
+  document.getElementById("mobBadge").textContent=activeN;
+  document.getElementById("clearAll").disabled=activeN===0;
+
+  renderChips();
+  renderFacetCounts();
+
+  const grid=document.getElementById("grid");
+  grid.innerHTML="";
+  if(recs.length===0){ grid.appendChild(emptyState()); return; }
+
+  let items;
+  if(state.view==="group"){
+    items=groupRecords(recs).map(g=>({
+      name:g.name, hasTool:g.hasTool, category:g.category, purpose:g.purpose,
+      countries:[...g.countries], languages:[...g.languages], programmes:[...g.programmes],
+      themes:[...g.themes], users:[...g.users], budgets:[...g.budgets], links:g.links, variants:g.count
+    }));
+  } else {
+    items=recs.map(r=>({
+      name:r.name, hasTool:r.hasTool, category:r.category, purpose:r.purpose,
+      countries:[r.country], languages:r.languages, programmes:[r.programme],
+      themes:r.themes, users:r.users, budgets:[r.budget],
+      links:r.link?[{label:"Open",url:r.link}]:[], variants:1
+    }));
+  }
+
+  // sort
+  items.sort((a,b)=>{
+    if(state.sort==="cat") return a.category.localeCompare(b.category)|| (a.name||"").localeCompare(b.name||"");
+    if(state.sort==="reach"){
+      const ra=a.countries.length+ a.languages.length, rb=b.countries.length+b.languages.length;
+      return rb-ra;
+    }
+    return (a.name||"~").localeCompare(b.name||"~");
+  });
+
+  for(const it of items) grid.appendChild(card(it));
+}
+
+function card(it){
+  const col=catColor(it.category);
+  const el=document.createElement("article");
+  el.className="tcard";
+  el.style.borderTopColor=col;
+
+  const themesH=it.themes.map(t=>`<span class="tag theme">${esc(t)}</span>`).join("");
+  const usersH=it.users.map(u=>`<span class="tag user">${esc(u)}</span>`).join("");
+
+  const budgetHas=it.budgets.some(b=>b && b!=="Not specified");
+  const budgetTxt = budgetHas ? it.budgets.filter(b=>b!=="Not specified").join(", ") : "Not specified";
+
+  let linkBtn;
+  if(state.view==="group" && it.links.length>1){
+    linkBtn=`<a class="openbtn" href="${esc(it.links[0].url)}" target="_blank" rel="noopener">Open (${it.links.length} versions) ↗</a>`;
+  } else if(it.links.length>=1){
+    linkBtn=`<a class="openbtn" href="${esc(it.links[0].url)}" target="_blank" rel="noopener">Open tool ↗</a>`;
+  } else {
+    linkBtn=`<span class="openbtn muted">No link yet</span>`;
+  }
+
+  const titleH = it.hasTool
+    ? `<h3>${esc(it.name)}</h3>`
+    : `<h3 class="placeholder">${esc(it.category)} — resource type</h3>`;
+
+  const variantBadge = (state.view==="group" && it.variants>1)
+    ? `<span class="variantcount">${it.variants} variants</span>` : "";
+
+  el.innerHTML=`
+    <div class="cbody">
+      <div class="eyebrow">
+        <span class="dot" style="background:${col}"></span>
+        <span class="catname">${esc(it.category)}</span>
+        ${variantBadge}
+      </div>
+      ${titleH}
+      ${it.purpose?`<p class="purpose">${esc(it.purpose)}</p>`:""}
+      ${(themesH||usersH)?`<div class="tags">${themesH}${usersH}</div>`:""}
+      <div class="meta">
+        <div class="row"><span class="k">Country</span><span class="v">${esc(it.countries.join(", "))}</span></div>
+        <div class="row"><span class="k">Language</span><span class="v">${it.languages.length?esc(it.languages.join(", ")):"—"}</span></div>
+        <div class="row"><span class="k">Programme</span><span class="v">${esc(it.programmes.join(", "))}</span></div>
+      </div>
+    </div>
+    <div class="cfoot">
+      <span class="budget ${budgetHas?'has':''}"><span class="bdot"></span>${esc(budgetTxt)==="Not specified"?"Budget n/a":esc(budgetTxt)}</span>
+      ${linkBtn}
+    </div>`;
+  return el;
+}
+
+function emptyState(){
+  const d=document.createElement("div");
+  d.className="empty";
+  d.innerHTML=`
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#960051" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <h3>No resources match these filters</h3>
+    <p>Try removing a filter or broadening your search to see more of the library.</p>
+    <button onclick="clearAll()">Clear all filters</button>`;
+  return d;
+}
+
+function renderChips(){
+  const wrap=document.getElementById("chips");
+  wrap.innerHTML="";
+  const add=(kind,label,onRemove)=>{
+    const c=document.createElement("span");
+    c.className="chip";
+    c.innerHTML=`<span class="ck">${kind}</span>${esc(label)} <button aria-label="Remove">&times;</button>`;
+    c.querySelector("button").onclick=onRemove;
+    wrap.appendChild(c);
+  };
+  if(state.search) add("search",state.search,()=>{state.search="";document.getElementById("search").value="";render();});
+  for(const f of FACETS){
+    for(const v of state.filters[f.key]){
+      add(f.label,v,()=>{state.filters[f.key].delete(v);render();});
+    }
+  }
+}
+
+function buildFacets(){
+  const host=document.getElementById("facets");
+  host.innerHTML="";
+  FACETS.forEach((f,i)=>{
+    const div=document.createElement("div");
+    div.className="facet"+(i>2?" collapsed":""); // first 3 open
+    div.dataset.key=f.key;
+    div.innerHTML=`
+      <button class="fhead" aria-expanded="${i<=2}">
+        <span>${f.label}</span>
+        <span class="count-pill" data-pill style="display:none"></span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="fbody" data-body></div>`;
+    div.querySelector(".fhead").onclick=()=>{div.classList.toggle("collapsed");};
+    host.appendChild(div);
+  });
+  renderFacetCounts(true);
+}
+
+function renderFacetCounts(initial){
+  FACETS.forEach(f=>{
+    const div=document.querySelector(`.facet[data-key="${f.key}"]`);
+    if(!div) return;
+    const body=div.querySelector("[data-body]");
+    const counts=facetCounts(f);
+    const opts=initial?allOptions(f):(div._opts || allOptions(f));
+    if(initial) div._opts=opts;
+    // selected count pill
+    const pill=div.querySelector("[data-pill]");
+    const selN=state.filters[f.key].size;
+    pill.style.display=selN?"inline-block":"none";
+    pill.textContent=selN;
+
+    body.innerHTML="";
+    opts.forEach(v=>{
+      const n=counts[v]||0;
+      const checked=state.filters[f.key].has(v);
+      const lab=document.createElement("label");
+      lab.className="opt"+(n===0&&!checked?" disabled":"");
+      lab.innerHTML=`
+        <input type="checkbox" ${checked?"checked":""}>
+        ${f.swatch?`<span class="swatch" style="background:${catColor(v)}"></span>`:""}
+        <span class="oname">${esc(v)}</span>
+        <span class="ocount">${n}</span>`;
+      lab.querySelector("input").onchange=(e)=>{
+        if(e.target.checked) state.filters[f.key].add(v); else state.filters[f.key].delete(v);
+        render();
+      };
+      body.appendChild(lab);
+    });
+  });
+}
+
+function renderStats(){
+  const host=document.getElementById("stats");
+  const tools=new Set(DATA.filter(r=>r.hasTool).map(r=>r.name.toLowerCase()+"|"+r.category)).size;
+  const countries=new Set(DATA.map(r=>r.country).filter(c=>c!=="Not specified")).size;
+  const langs=new Set(DATA.flatMap(r=>r.languages)).size;
+  const cats=new Set(DATA.map(r=>r.category)).size;
+  const progs=new Set(DATA.map(r=>r.programme)).size;
+  const stats=[
+    [tools,"Distinct tools"],
+    [DATA.length,"Catalogued entries"],
+    [countries,"Countries"],
+    [langs,"Languages"],
+    [cats,"Tool categories"],
+    [progs,"Programmes"]
+  ];
+  host.innerHTML=stats.map(([n,l])=>`<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
+}
+
+function clearAll(){
+  state.search=""; document.getElementById("search").value="";
+  for(const k in state.filters) state.filters[k].clear();
+  render();
+}
+window.clearAll=clearAll;
+
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+
+// ---- events ----
+document.getElementById("search").addEventListener("input",e=>{state.search=e.target.value;render();});
+document.getElementById("clearAll").addEventListener("click",clearAll);
+document.getElementById("sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
+document.getElementById("viewGroup").addEventListener("click",()=>{state.view="group";setView();});
+document.getElementById("viewAll").addEventListener("click",()=>{state.view="all";setView();});
+function setView(){
+  document.getElementById("viewGroup").classList.toggle("active",state.view==="group");
+  document.getElementById("viewAll").classList.toggle("active",state.view==="all");
+  render();
+}
+// mobile drawer
+const sb=document.getElementById("sidebar"), bd=document.getElementById("backdrop");
+document.getElementById("openFilters").onclick=()=>{sb.classList.add("open");bd.classList.add("show");};
+document.getElementById("closeFilters").onclick=()=>{sb.classList.remove("open");bd.classList.remove("show");};
+bd.onclick=()=>{sb.classList.remove("open");bd.classList.remove("show");};
+
+// init
+renderStats();
+buildFacets();
+render();
+</script>
+</body>
+</html>
